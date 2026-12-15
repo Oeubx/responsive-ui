@@ -1,0 +1,29 @@
+# OS & Editor metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Workspace-level config override generated during local skill testing
+# NOTE: skills/responsive-ui/config.json MUST remain tracked with "last_updated": "DEFAULT"
+.agents/responsive-ui.config.json
+
+# Runtime, package & temporary test artifacts
+node_modules/
+__pycache__/
+*.py[cod]
+.tmp/
+tmp/
+coverage/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

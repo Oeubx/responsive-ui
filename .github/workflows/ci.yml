@@ -1,0 +1,38 @@
+name: Validate responsive-ui Repository & Skill
+
+on:
+  push:
+    branches:
+      - main
+      - development
+      - 'feature/**'
+      - 'docs/**'
+      - 'fix/**'
+  pull_request:
+    branches:
+      - main
+      - development
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Repository, Docs & Skill Checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run repository & skill validation suite
+        run: node scripts/validate-repo.mjs --stage=all

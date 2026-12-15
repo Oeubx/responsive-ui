@@ -1,0 +1,48 @@
+name: Bug Report
+description: Report a missed responsive failure mode, false positive, Phase 0 config issue, or dev stress harness defect.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Phase 0 Permission Gate / config.json resolution
+        - Pillar A — Container Resilience Diagnostics
+        - Pillar B — 3-Axis Unmatched Spacing Engine
+        - Pillar C — Stress Matrix / Viewport Cliffs / Modality
+        - Phase 3 — Dev Responsive Stress Harness / Browser Sweep
+        - Phase 4/5 — Two-Part Report / Opt-In Fixes / Cleanup
+        - Stack Adapter (Tailwind/React, Vue/Svelte, Vanilla CSS, Flutter, React Native)
+        - Documentation / Setup / CI Validation
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Agent & Target Stack
+      description: Which AI coding agent and target UI stack were you running?
+      placeholder: "e.g., Antigravity + Next.js 15 / Tailwind v4 (web-tailwind-react)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Snippet or Steps
+      description: Minimal component markup/styles and the prompt used to invoke responsive-ui.
+      placeholder: |
+        1. Invoke `responsive-ui` on component with `<div class="flex-col sm:flex-row space-x-4">...`
+        2. Observe finding output...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What should responsive-ui have flagged, suggested, or fixed?
+    validations:
+      required: true
