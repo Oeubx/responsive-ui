@@ -46,10 +46,15 @@ function getBreakpointLabel(w: number): string {
 }
 
 export function ResponsiveStressHarness({ children }: { children: React.ReactNode }) {
+  // Next.js / Webpack / CRA replace process.env.NODE_ENV at build time.
+  // (In pure Vite projects without @types/node, swap to: if (!import.meta.env.DEV))
   if (process.env.NODE_ENV !== 'development') {
     return <>{children}</>;
   }
+  return <ResponsiveStressHarnessInner>{children}</ResponsiveStressHarnessInner>;
+}
 
+function ResponsiveStressHarnessInner({ children }: { children: React.ReactNode }) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
@@ -413,13 +418,15 @@ class _DebugResponsiveHarnessState extends State<DebugResponsiveHarness> {
                     children: [
                       widget.child,
                       if (_showGutterRails)
-                        IgnorePointer(
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              border: Border.symmetric(
-                                vertical: BorderSide(
-                                  color: Color(0x443B82F6),
-                                  width: 16,
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: const BoxDecoration(
+                                border: Border.symmetric(
+                                  vertical: BorderSide(
+                                    color: Color(0x443B82F6),
+                                    width: 16,
+                                  ),
                                 ),
                               ),
                             ),

@@ -448,6 +448,65 @@ function checkDelimiterBalance(label, code) {
   }
 }
 
+function checkReactRulesOfHooks(label, code) {
+  const fnRegex = /(?:export\s+)?function\s+([A-Z]\w*)\s*\([^)]*\)\s*\{/g;
+  let match;
+  while ((match = fnRegex.exec(code)) !== null) {
+    const compName = match[1];
+    let depth = 1;
+    let cursor = match.index + match[0].length;
+    const bodyStart = cursor;
+
+    while (cursor < code.length && depth > 0) {
+      if (code[cursor] === '{') depth++;
+      else if (code[cursor] === '}') depth--;
+      cursor++;
+    }
+
+    const body = code.slice(bodyStart, cursor - 1);
+    const lines = body.split(/\r?\n/);
+    // Track brace stack entries as 'control' (if/else/switch/loop) vs 'closure' (=> { or function)
+    const scopeStack = [];
+    let sawComponentEarlyReturn = false;
+
+    for (const rawLine of lines) {
+      const line = rawLine.replace(/\/\/.*$/, '');
+      const inClosure = scopeStack.includes('closure');
+
+      if (!inClosure && scopeStack.length === 0 && sawComponentEarlyReturn) {
+        if (/\buse[A-Z]\w*\s*(?:<[^>]*>)?\s*\(/.test(line)) {
+          fail(
+            `${label}: Component "${compName}" calls a React Hook after an early conditional return (violates react-hooks/rules-of-hooks).`
+          );
+          return;
+        }
+      }
+
+      if (!inClosure && scopeStack.length > 0 && /\breturn\b/.test(line)) {
+        sawComponentEarlyReturn = true;
+      }
+      if (!inClosure && scopeStack.length === 0 && /\bif\s*\([^)]*\)\s*return\b/.test(line)) {
+        sawComponentEarlyReturn = true;
+      }
+
+      // Update brace stack for this line
+      let idx = 0;
+      while (idx < line.length) {
+        const ch = line[idx];
+        if (ch === '{') {
+          const prefix = line.slice(0, idx);
+          const isClosure = /=>\s*$/.test(prefix) || /\bfunction\b[^(]*\([^)]*\)\s*$/.test(prefix);
+          scopeStack.push(isClosure ? 'closure' : 'control');
+        } else if (ch === '}') {
+          scopeStack.pop();
+        }
+        idx++;
+      }
+    }
+  }
+  pass(`${label}: React Rules-of-Hooks top-level ordering verified.`);
+}
+
 function compileMarkdownSnippets(relativeFile, content) {
   const blocks = extractCodeBlocks(content);
   for (const block of blocks) {
@@ -482,6 +541,9 @@ function compileMarkdownSnippets(relativeFile, content) {
       }
     } else if (block.lang === 'tsx' || block.lang === 'ts' || block.lang === 'dart') {
       checkDelimiterBalance(label, block.code);
+      if (block.lang === 'tsx') {
+        checkReactRulesOfHooks(label, block.code);
+      }
     }
   }
 }
